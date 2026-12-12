@@ -18,6 +18,13 @@ const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,`http://${req.headers.host||"localhost"}`);
  if(url.pathname==="/healthz")return sendJson(res,200,{ok:true,service:"dekal-pilot",timestamp:new Date().toISOString()});
  if(url.pathname==="/api/status"){const db=await getStatus();return sendJson(res,db.database==="error"?503:200,{name:"DEKAL PILOT",mode:"foundation",autonomous_execution:false,revenue_tracking:"database_ready",...db});}
+ if(url.pathname==="/api/opportunities"){
+  if(!pool)return sendJson(res,503,{error:"database_not_configured"});
+  try{
+   const q=await pool.query("SELECT id,title,source,category,description,url,country_code,eligibility_status,risk_level,status,score,details,last_verified_at FROM opportunities WHERE status NOT IN ('rejected','expired') ORDER BY score DESC NULLS LAST,discovered_at DESC LIMIT 50");
+   return sendJson(res,200,{items:q.rows});
+  }catch(error){console.error("Opportunity query failed:",error.message);return sendJson(res,503,{error:"opportunities_unavailable"});}
+ }
  if(url.pathname==="/api/overview"){
   if(!pool)return sendJson(res,503,{error:"database_not_configured"});
   try{const q=await pool.query("SELECT (SELECT count(*)::int FROM opportunities) AS opportunities,(SELECT count(*)::int FROM tasks WHERE status IN ('queued','running','waiting_approval')) AS active_tasks,(SELECT count(*)::int FROM approvals WHERE status='pending') AS pending_approvals");return sendJson(res,200,{...q.rows[0],autonomous_execution:false});}
