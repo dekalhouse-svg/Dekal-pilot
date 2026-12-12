@@ -25,6 +25,13 @@ const server=http.createServer(async(req,res)=>{
    return sendJson(res,200,{items:q.rows});
   }catch(error){console.error("Opportunity query failed:",error.message);return sendJson(res,503,{error:"opportunities_unavailable"});}
  }
+ if(url.pathname==="/api/sources"){
+  if(!pool)return sendJson(res,503,{error:"database_not_configured"});
+  try{
+   const q=await pool.query("SELECT s.id,s.name,s.base_url,s.enabled,s.trust_level,s.last_scanned_at,s.last_scan_status,r.status AS latest_run_status,r.finished_at AS latest_run_at,r.notes AS latest_run_notes FROM opportunity_sources s LEFT JOIN LATERAL (SELECT status,finished_at,notes FROM scan_runs WHERE source_id=s.id ORDER BY started_at DESC LIMIT 1) r ON true ORDER BY s.name");
+   return sendJson(res,200,{items:q.rows});
+  }catch(error){console.error("Source query failed:",error.message);return sendJson(res,503,{error:"sources_unavailable"});}
+ }
  if(url.pathname==="/api/overview"){
   if(!pool)return sendJson(res,503,{error:"database_not_configured"});
   try{const q=await pool.query("SELECT (SELECT count(*)::int FROM opportunities) AS opportunities,(SELECT count(*)::int FROM tasks WHERE status IN ('queued','running','waiting_approval')) AS active_tasks,(SELECT count(*)::int FROM approvals WHERE status='pending') AS pending_approvals");return sendJson(res,200,{...q.rows[0],autonomous_execution:false});}
