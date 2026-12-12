@@ -1,13 +1,13 @@
 "use strict";
-const http = require("node:http");
-const fs = require("node:fs");
-const path = require("node:path");
-const { Pool } = require("pg");
-const PORT = Number(process.env.PORT || 3000);
-const ROOT = path.join(__dirname, "public");
-const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, max: 5, idleTimeoutMillis: 10000, connectionTimeoutMillis: 5000, ssl: { rejectUnauthorized: false } }) : null;
-pool?.on("error", error => console.error("Database pool error:", error.message));
-const MIME = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".svg":"image/svg+xml", ".json":"application/json; charset=utf-8" };
+const http=require("node:http");
+const fs=require("node:fs");
+const path=require("node:path");
+const {Pool}=require("pg");
+const PORT=Number(process.env.PORT||3000);
+const ROOT=path.join(__dirname,"dist");
+const pool=process.env.DATABASE_URL?new Pool({connectionString:process.env.DATABASE_URL,max:5,idleTimeoutMillis:10000,connectionTimeoutMillis:5000,ssl:{rejectUnauthorized:false}}):null;
+pool?.on("error",error=>console.error("Database pool error:",error.message));
+const MIME={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".json":"application/json; charset=utf-8",".png":"image/png",".ico":"image/x-icon"};
 function sendJson(res,status,body){res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"});res.end(JSON.stringify(body));}
 async function getStatus(){
  if(!pool)return {database:"not_configured",schema:"unknown"};
