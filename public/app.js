@@ -76,6 +76,31 @@ $("sign-out").addEventListener("click",async()=>{
  catch(error){message("La déconnexion a échoué. Réessaie.",true);}
 });
 
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function opportunityCard(item){
+ const payout=(item.details?.payout_methods||[]).join(", ");
+ const threshold=item.details?.payout_threshold||"Paiement à confirmer";
+ const limitations=(item.details?.limitations||[]).slice(0,2).join(" · ");
+ const eligibility=item.eligibility_status==="eligible"?"Éligibilité confirmée":item.eligibility_status==="ineligible"?"Non accessible":"À vérifier";
+ return `<article class="opportunity-card">
+  <div class="opportunity-top"><span class="category-tag">${escapeHtml(item.category)}</span><span class="score">Score ${escapeHtml(item.score??"—")}/100</span></div>
+  <h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p>
+  <div class="opportunity-meta"><span>${escapeHtml(eligibility)}</span><span>${escapeHtml(item.risk_level)} risque</span></div>
+  <div class="payout"><strong>Paiement :</strong> ${escapeHtml(payout||threshold)}<br><span>${escapeHtml(threshold)}</span></div>
+  ${limitations?`<p class="limitations">${escapeHtml(limitations)}</p>`:""}
+  <a class="source-link" href="${escapeHtml(item.url||"#")}" target="_blank" rel="noopener noreferrer">Consulter la source</a>
+ </article>`;
+}
+async function refreshOpportunities(){
+ const list=$("opportunity-list");
+ try{
+  const response=await fetch("/api/opportunities",{cache:"no-store"});
+  if(!response.ok)throw new Error("unavailable");
+  const data=await response.json();
+  $("opportunity-count").textContent=data.items.length+" trouvée(s)";
+  list.innerHTML=data.items.length?data.items.map(opportunityCard).join(""):'<p class="empty-state">Aucune opportunité pour le moment. La veille sera enrichie progressivement.</p>';
+ }catch(error){list.innerHTML='<p class="empty-state">Impossible de charger les opportunités.</p>';}
+}
 async function refreshPilot(){
  try{
   const response=await fetch("/api/status",{cache:"no-store"});
@@ -95,3 +120,4 @@ async function refreshPilot(){
 setSignupMode(false);
 refreshSession();
 refreshPilot();
+refreshOpportunities();
