@@ -1,8 +1,9 @@
 {
   "name": "dekal-pilot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Socle technique de DEKAL PILOT",
+  "description": "Agent numérique autonome DEKAL PILOT",
   "engines": { "node": ">=22" },
-  "scripts": { "start": "node server.js" }
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "pg": "^8.16.3" }
 }
