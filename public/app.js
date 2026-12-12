@@ -101,6 +101,19 @@ async function refreshOpportunities(){
   list.innerHTML=data.items.length?data.items.map(opportunityCard).join(""):'<p class="empty-state">Aucune opportunité pour le moment. La veille sera enrichie progressivement.</p>';
  }catch(error){list.innerHTML='<p class="empty-state">Impossible de charger les opportunités.</p>';}
 }
+async function refreshSources(){
+ const list=$("source-list");
+ try{
+  const response=await fetch("/api/sources",{cache:"no-store"});
+  if(!response.ok)throw new Error("unavailable");
+  const data=await response.json();
+  list.innerHTML=data.items.length?data.items.map(source=>{
+   const label=source.last_scan_status==="success"?"Accessible":source.last_scan_status==="failed"?"Échec du contrôle":"Jamais contrôlée";
+   const when=source.last_scanned_at?new Date(source.last_scanned_at).toLocaleString("fr-FR"):"Aucun contrôle effectué";
+   return `<article class="source-row"><div><strong>${escapeHtml(source.name)}</strong><small>${escapeHtml(when)}</small></div><span class="source-state">${escapeHtml(label)}</span><a href="${escapeHtml(source.base_url)}" target="_blank" rel="noopener noreferrer">Source officielle</a></article>`;
+  }).join(""):'<p class="empty-state">Aucune source enregistrée.</p>';
+ }catch(error){list.innerHTML='<p class="empty-state">Impossible de charger les sources.</p>';}
+}
 async function refreshPilot(){
  try{
   const response=await fetch("/api/status",{cache:"no-store"});
@@ -120,4 +133,4 @@ async function refreshPilot(){
 setSignupMode(false);
 refreshSession();
 refreshPilot();
-refreshOpportunities();
+refreshOpportunities();\nrefreshSources();
