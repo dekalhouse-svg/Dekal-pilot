@@ -1,9 +1,19 @@
 {
   "name": "dekal-pilot",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "private": true,
   "description": "Agent numérique autonome DEKAL PILOT",
-  "engines": { "node": ">=22" },
-  "scripts": { "build": "vite build public --outDir ../dist", "start": "npm run build && node server.js" },
-  "dependencies": { "@neon/auth": "^0.8.2", "pg": "^8.16.3", "vite": "^7.1.12" }
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "vite build public --outDir ../dist",
+    "start": "npm run build && node server.js",
+    "scan": "node scanner.js"
+  },
+  "dependencies": {
+    "@neon/auth": "^0.8.2",
+    "pg": "^8.16.3",
+    "vite": "^7.1.12"
+  }
 }
