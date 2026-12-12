@@ -1,0 +1,8 @@
+{
+  "name": "dekal-pilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Socle technique de DEKAL PILOT",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.js" }
+}
