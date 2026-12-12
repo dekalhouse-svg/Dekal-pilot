@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10243a">
   <title>DEKAL PILOT</title>
-  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main class="shell">
@@ -21,9 +20,31 @@
       <article class="metric"><span>MISSIONS ACTIVES</span><strong id="tasks">—</strong><small>en cours ou en attente</small></article>
       <article class="metric"><span>VALIDATIONS</span><strong id="approvals">—</strong><small>attendent une décision</small></article>
     </section>
+    <section class="auth-panel" aria-labelledby="auth-title">
+      <div class="auth-heading"><div><p class="eyebrow">ESPACE PROPRIÉTAIRE</p><h2 id="auth-title">Connexion sécurisée</h2></div><span id="auth-state" class="auth-state">Non connecté</span></div>
+      <div id="auth-forms">
+        <form id="auth-form">
+          <label for="auth-name" id="name-label" hidden>Nom</label>
+          <input id="auth-name" name="name" autocomplete="name" placeholder="Nom" hidden>
+          <label for="auth-email">Adresse e-mail</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="vous@exemple.com">
+          <label for="auth-password">Mot de passe</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum">
+          <div class="auth-actions"><button id="auth-submit" type="submit">Se connecter</button><button id="auth-toggle" class="secondary" type="button">Créer le compte propriétaire</button></div>
+        </form>
+        <form id="verify-form" hidden>
+          <p class="verify-note">Un code de vérification a été envoyé à cette adresse. Saisis-le pour confirmer ton compte.</p>
+          <label for="auth-otp">Code reçu par e-mail</label>
+          <input id="auth-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required placeholder="Code de vérification">
+          <div class="auth-actions"><button type="submit">Vérifier l'adresse</button><button id="resend-otp" class="secondary" type="button">Renvoyer le code</button></div>
+        </form>
+      </div>
+      <div id="signed-in" hidden><p id="signed-user"></p><button id="sign-out" class="secondary" type="button">Se déconnecter</button></div>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+    </section>
     <p class="guard"><span></span> Exécution automatique désactivée · Capital initial : 0 USD · Dépenses autorisées : 0 USD</p>
     <footer>DEKAL PILOT · by DEKAL HOUSE</footer>
   </main>
-  <script src="/app.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
