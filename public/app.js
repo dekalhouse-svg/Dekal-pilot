@@ -1,0 +1,1 @@
+fetch("/api/status").then(r=>r.json()).then(data=>{const el=document.getElementById("status");el.textContent=data.database==="configured"?"Service actif · base de données connectée":"Service actif · base de données à connecter";}).catch(()=>{document.getElementById("status").textContent="Service en cours de démarrage";});
